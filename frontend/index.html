@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>家庭资源中心</title>
+    <script>
+      (function () {
+        var root = document.documentElement
+        var params = new URLSearchParams(location.search)
+        var embed = params.get('embed')
+        var theme = params.get('theme')
+        try {
+          if (embed === '1' || embed === 'true') sessionStorage.setItem('mediahub:embed', '1')
+          if (embed === '0') sessionStorage.removeItem('mediahub:embed')
+          if (theme === 'dark' || theme === 'light') sessionStorage.setItem('mediahub:theme', theme)
+          else theme = sessionStorage.getItem('mediahub:theme') || ''
+          if (embed !== '1' && embed !== 'true' && sessionStorage.getItem('mediahub:embed') === '1') embed = '1'
+        } catch (err) {}
+        if (window.self !== window.top || /^\/api\/hassio_ingress\//.test(location.pathname)) {
+          root.classList.add('is-embedded')
+        }
+        if (embed === '1' || embed === 'true') root.dataset.embed = '1'
+        if (theme === 'dark' || theme === 'light') root.dataset.theme = theme
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+name: 家庭资源中心
+version: "0.1.0"
+slug: mediahub
+description: 家庭本地资源索引与管理中心，支持多节点分布式扫描、PC / 移动端独立界面，播放等能力通过第三方接口接入（Go + Vue 3 + SQLite）
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+init: false
+watchdog: http://[HOST]:[PORT:8105]/health
+ports:
+  8105/tcp: 8105
+ports_description:
+  8105/tcp: 直连入口（手机 / 电脑 / HA iframe 卡片），走 ingress 时用不到
+map:
+  - media:rw
+  - share:rw
+
+# 这两个参数会写进 /data/options.json，由后端 config.go 读取；环境变量优先级更高。
+options:
+  node_name: 家庭主机
+  api_token: ""
+  agent_token: ""
+schema:
+  node_name: str
+  api_token: str?
+  agent_token: str?
+
+build:
+  args:
+    BUILD_FROM: docker.m.daocloud.io/library/alpine:3.22
+    BUILD_NODE: docker.m.daocloud.io/library/node:22-alpine
+    BUILD_GO: docker.m.daocloud.io/library/golang:1.27-alpine
+
+# 走 ingress：页面直接嵌在 HA 里打开，出现在左侧栏，不占额外域名和端口。
+ingress: true
+ingress_port: 8105
+ingress_panel: true
+panel_icon: mdi:folder-multiple-image
+panel_title: 资源中心
