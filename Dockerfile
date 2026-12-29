@@ -21,6 +21,8 @@ ENV GOPROXY=https://goproxy.cn,direct \
 COPY backend/go.mod backend/go.sum ./
 RUN go mod download
 COPY backend/ ./
+# 显式复制入口：避免构建上下文遗漏 cmd/mediahub 导致 go build 报目录不存在
+COPY backend/cmd/mediahub/main.go ./cmd/mediahub/main.go
 RUN go build -trimpath -ldflags="-s -w" -o /out/mediahub ./cmd/mediahub
 
 # ---- 阶段 3：运行时（极小镜像） ----
